@@ -19,6 +19,10 @@ class _Result[T, E](ABC):
         """Returns an `Err` containing the result of `fn`. If `self` is an `Ok`, returns `self`."""
 
     @abstractmethod
+    def map_or[U](self, default: U, fn: Callable[[T], U]) -> U:
+        """Returns the result of `fn` or `default`."""
+
+    @abstractmethod
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError`."""
 
@@ -48,6 +52,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def map_err[F](self, fn: Callable[[E], F]) -> Result[T, F]:
         """Returns `self`."""
         return cast(Result[T, F], self)
+
+    @override
+    def map_or[U](self, default: U, fn: Callable[[T], U]) -> U:
+        """Returns the result of `fn`."""
+        return fn(self.value)
 
     @override
     def unwrap(self) -> T:
@@ -85,6 +94,11 @@ class Err[E, T = Any](_Result[T, E]):
         return Err(fn(self.value))
 
     @override
+    def map_or[U](self, default: U, fn: Callable[[T], U]) -> U:
+        """Returns `default`."""
+        return default
+
+    @override
     def unwrap(self) -> T:
         """Raises an `UnwrapError`."""
         raise UnwrapError(f"Called Result.unwrap() on an Err, value={self.value!r}")
@@ -117,6 +131,10 @@ class _Option[T](ABC):
         """Returns a `Some` containing the result of `fn`. If `self` is a `Nothing`, returns `NOTHING`."""
 
     @abstractmethod
+    def map_or[U](self, default: U, fn: Callable[[T], U]) -> U:
+        """Returns the result of `fn` or `default`."""
+
+    @abstractmethod
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is a `Nothing`, raises an `UnwrapError`."""
 
@@ -137,6 +155,11 @@ class Some[T](_Option[T]):
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
         """Returns a `Some` containing the result of `fn`."""
         return Some(fn(self.value))
+
+    @override
+    def map_or[U](self, default: U, fn: Callable[[T], U]) -> U:
+        """Returns the result of `fn`."""
+        return fn(self.value)
 
     @override
     def unwrap(self) -> T:
@@ -162,6 +185,11 @@ class Nothing[T = Any](_Option[T]):
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
         """Returns `NOTHING`."""
         return NOTHING
+
+    @override
+    def map_or[U](self, default: U, fn: Callable[[T], U]) -> U:
+        """Returns `default`."""
+        return default
 
     @override
     def unwrap(self) -> T:

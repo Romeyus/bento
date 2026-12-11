@@ -33,6 +33,15 @@ class TestOk:
         ok.map_err(fn)
         fn.assert_not_called()
 
+    # =========================map_or()=========================
+    def test_map_or_should_return_fn_result(self, ok: Ok[int]) -> None:
+        assert ok.map_or(500, lambda x: x * 2) == self.CONTAINED_VALUE * 2
+
+    def test_map_or_should_call_fn_once_with_contained_value(self, ok: Ok[int]) -> None:
+        fn = Mock()
+        ok.map_or(500, fn)
+        fn.assert_called_once_with(self.CONTAINED_VALUE)
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.unwrap() == self.CONTAINED_VALUE
@@ -85,6 +94,15 @@ class TestErr:
         err.map_err(fn)
         fn.assert_called_once_with(self.CONTAINED_VALUE)
 
+    # =========================map_or()=========================
+    def test_map_or_should_return_default(self, err: Err[str]) -> None:
+        assert err.map_or(500, lambda x: x * 2) == 500
+
+    def test_map_or_should_not_call_fn(self, err: Err[str]) -> None:
+        fn = Mock()
+        err.map_or(500, fn)
+        fn.assert_not_called()
+
     # =========================unwrap()=========================
     def test_unwrap_should_raise_unwrap_error(self, err: Err[str]) -> None:
         with pytest.raises(UnwrapError):
@@ -133,6 +151,17 @@ class TestSome:
         some.map(fn)
         fn.assert_called_once_with(self.CONTAINED_VALUE)
 
+    # =========================map_or()=========================
+    def test_map_or_should_return_fn_result(self, some: Some[int]) -> None:
+        assert some.map_or(500, lambda x: x * 2) == self.CONTAINED_VALUE * 2
+
+    def test_map_or_should_call_fn_once_with_contained_value(
+        self, some: Some[int]
+    ) -> None:
+        fn = Mock()
+        some.map_or(500, fn)
+        fn.assert_called_once_with(self.CONTAINED_VALUE)
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, some: Some[int]) -> None:
         assert some.unwrap() == self.CONTAINED_VALUE
@@ -161,6 +190,15 @@ class TestNothing:
     def test_map_should_not_call_fn(self) -> None:
         fn = Mock()
         NOTHING.map(fn)
+        fn.assert_not_called()
+
+    # =========================map_or()=========================
+    def test_map_or_should_return_default(self) -> None:
+        assert NOTHING.map_or(500, lambda x: x * 2) == 500
+
+    def test_map_or_should_not_call_fn(self) -> None:
+        fn = Mock()
+        NOTHING.map_or(500, fn)
         fn.assert_not_called()
 
     # =========================unwrap()=========================
