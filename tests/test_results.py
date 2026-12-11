@@ -17,6 +17,11 @@ class TestOk:
     def test_unwrap_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.unwrap() == self.CONTAINED_VALUE
 
+    # =========================unwrap_err()======================
+    def test_unwrap_err_should_raise_unwrap_error(self, ok: Ok[int]) -> None:
+        with pytest.raises(UnwrapError):
+            ok.unwrap_err()
+
 
 class TestErr:
     CONTAINED_VALUE = "Failure"
@@ -29,6 +34,10 @@ class TestErr:
     def test_unwrap_should_raise_unwrap_error(self, err: Err[str]) -> None:
         with pytest.raises(UnwrapError):
             err.unwrap()
+
+    # =========================unwrap_err()======================
+    def test_unwrap_err_should_return_contained_value(self, err: Err[str]) -> None:
+        assert err.unwrap_err() == self.CONTAINED_VALUE
 
 
 # ========================================================================

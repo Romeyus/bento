@@ -13,6 +13,10 @@ class _Result[T, E](ABC):
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError`."""
 
+    @abstractmethod
+    def unwrap_err(self) -> E:
+        """Returns the contained value. If `self` is an `Ok`, raises an `UnwrapError`."""
+
 
 @dataclass(frozen=True, slots=True)
 class Ok[T, E = Any](_Result[T, E]):
@@ -22,6 +26,10 @@ class Ok[T, E = Any](_Result[T, E]):
     def unwrap(self) -> T:
         return self.value
 
+    @override
+    def unwrap_err(self) -> E:
+        raise UnwrapError(f"Called Result.unwrap_err() on an Ok, value={self.value!r}")
+
 
 @dataclass(frozen=True, slots=True)
 class Err[E, T = Any](_Result[T, E]):
@@ -30,6 +38,10 @@ class Err[E, T = Any](_Result[T, E]):
     @override
     def unwrap(self) -> T:
         raise UnwrapError(f"Called Result.unwrap() on an Err, value={self.value!r}")
+
+    @override
+    def unwrap_err(self) -> E:
+        return self.value
 
 
 # ========================================================================
