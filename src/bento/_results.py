@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, override
+from typing import Any, cast, override
 
 # ========================================================================
 # ===                           Results                                ===
@@ -10,6 +10,10 @@ type Result[T, E] = Ok[T, E] | Err[E, T]
 
 
 class _Result[T, E](ABC):
+    @abstractmethod
+    def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
+        """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns self."""
+
     @abstractmethod
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError`."""
@@ -30,6 +34,11 @@ class _Result[T, E](ABC):
 @dataclass(frozen=True, slots=True)
 class Ok[T, E = Any](_Result[T, E]):
     value: T
+
+    @override
+    def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
+        """Returns a `Some` containing the result of `fn`."""
+        return Ok(fn(self.value))
 
     @override
     def unwrap(self) -> T:
@@ -55,6 +64,11 @@ class Ok[T, E = Any](_Result[T, E]):
 @dataclass(frozen=True, slots=True)
 class Err[E, T = Any](_Result[T, E]):
     value: E
+
+    @override
+    def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
+        """Returns `self`."""
+        return cast(Result[U, E], self)
 
     @override
     def unwrap(self) -> T:
@@ -85,6 +99,10 @@ type Option[T] = Some[T] | Nothing[T]
 
 class _Option[T](ABC):
     @abstractmethod
+    def map[U](self, fn: Callable[[T], U]) -> Option[U]:
+        """Returns a `Some` containing the result of `fn`. If `self` is a `Nothing`, returns `NOTHING`."""
+
+    @abstractmethod
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is a `Nothing`, raises an `UnwrapError`."""
 
@@ -100,6 +118,11 @@ class _Option[T](ABC):
 @dataclass(frozen=True, slots=True)
 class Some[T](_Option[T]):
     value: T
+
+    @override
+    def map[U](self, fn: Callable[[T], U]) -> Option[U]:
+        """Returns a `Some` containing the result of `fn`."""
+        return Some(fn(self.value))
 
     @override
     def unwrap(self) -> T:
@@ -120,6 +143,11 @@ class Some[T](_Option[T]):
 @dataclass(frozen=True, slots=True)
 class Nothing[T = Any](_Option[T]):
     value: None = field(default=None, init=False)
+
+    @override
+    def map[U](self, fn: Callable[[T], U]) -> Option[U]:
+        """Returns `NOTHING`."""
+        return NOTHING
 
     @override
     def unwrap(self) -> T:
