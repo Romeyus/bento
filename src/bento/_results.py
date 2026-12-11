@@ -17,6 +17,10 @@ class _Result[T, E](ABC):
     def unwrap_err(self) -> E:
         """Returns the contained value. If `self` is an `Ok`, raises an `UnwrapError`."""
 
+    @abstractmethod
+    def unwrap_or(self, default: T) -> T:
+        """Returns the contained value or `default`."""
+
 
 @dataclass(frozen=True, slots=True)
 class Ok[T, E = Any](_Result[T, E]):
@@ -29,6 +33,10 @@ class Ok[T, E = Any](_Result[T, E]):
     @override
     def unwrap_err(self) -> E:
         raise UnwrapError(f"Called Result.unwrap_err() on an Ok, value={self.value!r}")
+
+    @override
+    def unwrap_or(self, default: T) -> T:
+        return self.value
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +51,10 @@ class Err[E, T = Any](_Result[T, E]):
     def unwrap_err(self) -> E:
         return self.value
 
+    @override
+    def unwrap_or(self, default: T) -> T:
+        return default
+
 
 # ========================================================================
 # ===                           Options                                ===
@@ -55,6 +67,10 @@ class _Option[T](ABC):
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is a `Nothing`, raises an `UnwrapError`."""
 
+    @abstractmethod
+    def unwrap_or(self, default: T) -> T:
+        """Returns the contained value or `default`."""
+
 
 @dataclass(frozen=True, slots=True)
 class Some[T](_Option[T]):
@@ -62,6 +78,10 @@ class Some[T](_Option[T]):
 
     @override
     def unwrap(self) -> T:
+        return self.value
+
+    @override
+    def unwrap_or(self, default: T) -> T:
         return self.value
 
 
@@ -72,6 +92,10 @@ class Nothing[T = Any](_Option[T]):
     @override
     def unwrap(self) -> T:
         raise UnwrapError("Called Option.unwrap() on a Nothing")
+
+    @override
+    def unwrap_or(self, default: T) -> T:
+        return default
 
 
 NOTHING = Nothing()
