@@ -76,6 +76,11 @@ class TestOk:
         ok.map_or_else(default_fn, lambda x: x * 2)
         default_fn.assert_not_called()
 
+    # =========================or_()============================
+    @pytest.mark.parametrize("result", [Ok(500), Err("Late error")])
+    def test_or_should_return_self(self, ok: Ok[int], result: Result[int, str]) -> None:
+        assert ok.or_(result) is ok
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.unwrap() == self.CONTAINED_VALUE
@@ -168,6 +173,13 @@ class TestErr:
         fn = Mock()
         err.map_or_else(len, fn)
         fn.assert_not_called()
+
+    # =========================or_()============================
+    @pytest.mark.parametrize("result", [Ok(500), Err("Late error")])
+    def test_or_should_return_result(
+        self, err: Err[str], result: Result[int, str]
+    ) -> None:
+        assert err.or_(result) is result
 
     # =========================unwrap()=========================
     def test_unwrap_should_raise_unwrap_error(self, err: Err[str]) -> None:
@@ -264,6 +276,11 @@ class TestSome:
         some.map_or_else(default_fn, lambda x: x * 2)
         default_fn.assert_not_called()
 
+    # =========================or_()============================
+    @pytest.mark.parametrize("option", [Some(500), NOTHING])
+    def test_or_should_return_self(self, some: Some[int], option: Option[int]) -> None:
+        assert some.or_(option) is some
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, some: Some[int]) -> None:
         assert some.unwrap() == self.CONTAINED_VALUE
@@ -330,6 +347,11 @@ class TestNothing:
         fn = Mock()
         NOTHING.map_or_else(lambda: 500, fn)
         fn.assert_not_called()
+
+    # =========================or_()============================
+    @pytest.mark.parametrize("option", [Some(500), NOTHING])
+    def test_or_should_return_option(self, option: Option[int]) -> None:
+        assert NOTHING.or_(option) is option
 
     # =========================unwrap()=========================
     def test_unwrap_should_raise_unwrap_error(self) -> None:
