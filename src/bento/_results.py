@@ -15,6 +15,10 @@ class _Result[T, E](ABC):
         """Returns `result`. If `self` is an `Err`, returns `self`."""
 
     @abstractmethod
+    def and_then[U](self, result_fn: Callable[[T], Result[U, E]]) -> Result[U, E]:
+        """Returns the result of `result_fn`. If `self` is an `Err`, returns `self`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns `self`."""
 
@@ -55,6 +59,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def and_[U](self, result: Result[U, E]) -> Result[U, E]:
         """Returns `result`."""
         return result
+
+    @override
+    def and_then[U](self, result_fn: Callable[[T], Result[U, E]]) -> Result[U, E]:
+        """Returns the result of `result_fn`."""
+        return result_fn(self.value)
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
@@ -103,6 +112,11 @@ class Err[E, T = Any](_Result[T, E]):
 
     @override
     def and_[U](self, result: Result[U, E]) -> Result[U, E]:
+        """Returns `self`."""
+        return cast(Result[U, E], self)
+
+    @override
+    def and_then[U](self, result_fn: Callable[[T], Result[U, E]]) -> Result[U, E]:
         """Returns `self`."""
         return cast(Result[U, E], self)
 
@@ -159,6 +173,10 @@ class _Option[T](ABC):
         """Returns `option`. If `self` is a `Nothing`, returns `NOTHING`."""
 
     @abstractmethod
+    def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
+        """Returns the result of `option_fn`. If `self` is a `Nothing`, returns `NOTHING`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
         """Returns a `Some` containing the result of `fn`. If `self` is a `Nothing`, returns `NOTHING`."""
 
@@ -191,6 +209,11 @@ class Some[T](_Option[T]):
     def and_[U](self, option: Option[U]) -> Option[U]:
         """Returns `option`."""
         return option
+
+    @override
+    def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
+        """Returns the result of `option_fn`."""
+        return option_fn(self.value)
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
@@ -229,6 +252,11 @@ class Nothing[T = Any](_Option[T]):
 
     @override
     def and_[U](self, option: Option[U]) -> Option[U]:
+        """Returns `NOTHING`."""
+        return NOTHING
+
+    @override
+    def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
         """Returns `NOTHING`."""
         return NOTHING
 

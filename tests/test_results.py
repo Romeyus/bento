@@ -22,6 +22,17 @@ class TestOk:
     ) -> None:
         assert ok.and_(result) is result
 
+    # =========================and_then()=======================
+    def test_and_then_should_return_result_fn_result(self, ok: Ok[int]) -> None:
+        assert ok.and_then(lambda x: Err(str(x))) == Err(str(self.CONTAINED_VALUE))
+
+    def test_and_then_should_call_result_fn_once_with_contained_value(
+        self, ok: Ok[int]
+    ) -> None:
+        result_fn = Mock()
+        ok.and_then(result_fn)
+        result_fn.assert_called_once_with(self.CONTAINED_VALUE)
+
     # =========================map()============================
     def test_map_should_return_ok_containing_fn_result(self, ok: Ok[int]) -> None:
         assert ok.map(lambda x: x * 2) == Ok(self.CONTAINED_VALUE * 2)
@@ -101,6 +112,15 @@ class TestErr:
         self, err: Err[str], result: Result[int, str]
     ) -> None:
         assert err.and_(result) is err
+
+    # =========================and_then()=======================
+    def test_and_then_should_return_self(self, err: Err[str]) -> None:
+        assert err.and_then(lambda x: Err(str(x))) is err
+
+    def test_and_then_should_not_call_result_fn(self, err: Err[str]) -> None:
+        result_fn = Mock()
+        err.and_then(result_fn)
+        result_fn.assert_not_called()
 
     # =========================map()============================
     def test_map_should_return_self(self, err: Err[str]) -> None:
@@ -193,6 +213,17 @@ class TestSome:
     ) -> None:
         assert some.and_(option) is option
 
+    # =========================and_then()=======================
+    def test_and_then_should_return_option_fn_result(self, some: Some[int]) -> None:
+        assert some.and_then(lambda x: Some(str(x))) == Some(str(self.CONTAINED_VALUE))
+
+    def test_and_then_should_call_option_fn_once_with_contained_value(
+        self, some: Some[int]
+    ) -> None:
+        option_fn = Mock()
+        some.and_then(option_fn)
+        option_fn.assert_called_once_with(self.CONTAINED_VALUE)
+
     # =========================map()============================
     def test_map_should_return_some_containing_fn_result(self, some: Some[int]) -> None:
         assert some.map(lambda x: x * 2) == Some(self.CONTAINED_VALUE * 2)
@@ -258,6 +289,15 @@ class TestNothing:
     @pytest.mark.parametrize("option", [Some(500), NOTHING])
     def test_and_should_return_nothing(self, option: Option[int]) -> None:
         assert NOTHING.and_(option) is NOTHING
+
+    # =========================and_then()=======================
+    def test_and_then_should_return_nothing(self) -> None:
+        assert NOTHING.and_then(lambda x: Some(str(x))) is NOTHING
+
+    def test_and_then_should_not_call_option_fn(self) -> None:
+        option_fn = Mock()
+        NOTHING.and_then(option_fn)
+        option_fn.assert_not_called()
 
     # =========================map()============================
     def test_map_should_return_nothing(self) -> None:
