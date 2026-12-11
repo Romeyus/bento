@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from bento import NOTHING, Err, Ok, Some, UnwrapError
+from bento import NOTHING, Err, Ok, Option, Result, Some, UnwrapError
 
 
 # ========================================================================
@@ -14,6 +14,13 @@ class TestOk:
     @pytest.fixture
     def ok(self) -> Ok[int]:
         return Ok(self.CONTAINED_VALUE)
+
+    # =========================and_()===========================
+    @pytest.mark.parametrize("result", [Ok(500), Err("Late error")])
+    def test_and_should_return_result(
+        self, ok: Ok[int], result: Result[int, str]
+    ) -> None:
+        assert ok.and_(result) is result
 
     # =========================map()============================
     def test_map_should_return_ok_containing_fn_result(self, ok: Ok[int]) -> None:
@@ -87,6 +94,13 @@ class TestErr:
     @pytest.fixture
     def err(self) -> Err[str]:
         return Err(self.CONTAINED_VALUE)
+
+    # =========================and_()===========================
+    @pytest.mark.parametrize("result", [Ok(500), Err("Late error")])
+    def test_and_should_return_self(
+        self, err: Err[str], result: Result[int, str]
+    ) -> None:
+        assert err.and_(result) is err
 
     # =========================map()============================
     def test_map_should_return_self(self, err: Err[str]) -> None:
@@ -172,6 +186,13 @@ class TestSome:
     def some(self) -> Some[int]:
         return Some(self.CONTAINED_VALUE)
 
+    # =========================and_()===========================
+    @pytest.mark.parametrize("option", [Some(500), NOTHING])
+    def test_and_should_return_option(
+        self, some: Some[int], option: Option[int]
+    ) -> None:
+        assert some.and_(option) is option
+
     # =========================map()============================
     def test_map_should_return_some_containing_fn_result(self, some: Some[int]) -> None:
         assert some.map(lambda x: x * 2) == Some(self.CONTAINED_VALUE * 2)
@@ -233,6 +254,11 @@ class TestSome:
 
 
 class TestNothing:
+    # =========================and_()===========================
+    @pytest.mark.parametrize("option", [Some(500), NOTHING])
+    def test_and_should_return_nothing(self, option: Option[int]) -> None:
+        assert NOTHING.and_(option) is NOTHING
+
     # =========================map()============================
     def test_map_should_return_nothing(self) -> None:
         assert NOTHING.map(lambda x: x * 2) is NOTHING

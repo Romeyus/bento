@@ -11,8 +11,12 @@ type Result[T, E] = Ok[T, E] | Err[E, T]
 
 class _Result[T, E](ABC):
     @abstractmethod
+    def and_[U](self, result: Result[U, E]) -> Result[U, E]:
+        """Returns `result`. If `self` is an `Err`, returns `self`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
-        """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns self."""
+        """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns `self`."""
 
     @abstractmethod
     def map_err[F](self, fn: Callable[[E], F]) -> Result[T, F]:
@@ -46,6 +50,11 @@ class _Result[T, E](ABC):
 @dataclass(frozen=True, slots=True)
 class Ok[T, E = Any](_Result[T, E]):
     value: T
+
+    @override
+    def and_[U](self, result: Result[U, E]) -> Result[U, E]:
+        """Returns `result`."""
+        return result
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
@@ -91,6 +100,11 @@ class Ok[T, E = Any](_Result[T, E]):
 @dataclass(frozen=True, slots=True)
 class Err[E, T = Any](_Result[T, E]):
     value: E
+
+    @override
+    def and_[U](self, result: Result[U, E]) -> Result[U, E]:
+        """Returns `self`."""
+        return cast(Result[U, E], self)
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
@@ -141,6 +155,10 @@ type Option[T] = Some[T] | Nothing[T]
 
 class _Option[T](ABC):
     @abstractmethod
+    def and_[U](self, option: Option[U]) -> Option[U]:
+        """Returns `option`. If `self` is a `Nothing`, returns `NOTHING`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
         """Returns a `Some` containing the result of `fn`. If `self` is a `Nothing`, returns `NOTHING`."""
 
@@ -168,6 +186,11 @@ class _Option[T](ABC):
 @dataclass(frozen=True, slots=True)
 class Some[T](_Option[T]):
     value: T
+
+    @override
+    def and_[U](self, option: Option[U]) -> Option[U]:
+        """Returns `option`."""
+        return option
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
@@ -203,6 +226,11 @@ class Some[T](_Option[T]):
 @dataclass(frozen=True, slots=True)
 class Nothing[T = Any](_Option[T]):
     value: None = field(default=None, init=False)
+
+    @override
+    def and_[U](self, option: Option[U]) -> Option[U]:
+        """Returns `NOTHING`."""
+        return NOTHING
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
