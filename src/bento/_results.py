@@ -15,6 +15,10 @@ class _Result[T, E](ABC):
         """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns self."""
 
     @abstractmethod
+    def map_err[F](self, fn: Callable[[E], F]) -> Result[T, F]:
+        """Returns an `Err` containing the result of `fn`. If `self` is an `Ok`, returns `self`."""
+
+    @abstractmethod
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError`."""
 
@@ -39,6 +43,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns a `Some` containing the result of `fn`."""
         return Ok(fn(self.value))
+
+    @override
+    def map_err[F](self, fn: Callable[[E], F]) -> Result[T, F]:
+        """Returns `self`."""
+        return cast(Result[T, F], self)
 
     @override
     def unwrap(self) -> T:
@@ -69,6 +78,11 @@ class Err[E, T = Any](_Result[T, E]):
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns `self`."""
         return cast(Result[U, E], self)
+
+    @override
+    def map_err[F](self, fn: Callable[[E], F]) -> Result[T, F]:
+        """Returns an `Err` containing the result of `fn`."""
+        return Err(fn(self.value))
 
     @override
     def unwrap(self) -> T:

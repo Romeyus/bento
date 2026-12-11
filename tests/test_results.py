@@ -24,6 +24,15 @@ class TestOk:
         ok.map(fn)
         fn.assert_called_once_with(self.CONTAINED_VALUE)
 
+    # =========================map_err()========================
+    def test_map_err_should_return_self(self, ok: Ok[int]) -> None:
+        assert ok.map_err(str.upper) is ok
+
+    def test_map_err_should_not_call_fn(self, ok: Ok[int]) -> None:
+        fn = Mock()
+        ok.map_err(fn)
+        fn.assert_not_called()
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.unwrap() == self.CONTAINED_VALUE
@@ -62,6 +71,19 @@ class TestErr:
         fn = Mock()
         err.map(fn)
         fn.assert_not_called()
+
+    # =========================map_err()========================
+    def test_map_err_should_return_err_containing_fn_result(
+        self, err: Err[str]
+    ) -> None:
+        assert err.map_err(str.upper) == Err(self.CONTAINED_VALUE.upper())
+
+    def test_map_err_should_call_fn_once_with_contained_value(
+        self, err: Err[str]
+    ) -> None:
+        fn = Mock()
+        err.map_err(fn)
+        fn.assert_called_once_with(self.CONTAINED_VALUE)
 
     # =========================unwrap()=========================
     def test_unwrap_should_raise_unwrap_error(self, err: Err[str]) -> None:
