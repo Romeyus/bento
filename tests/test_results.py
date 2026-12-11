@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import pytest
 
 from bento import NOTHING, Err, Ok, Some, UnwrapError
@@ -26,6 +28,15 @@ class TestOk:
     def test_unwrap_or_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.unwrap_or(200) == self.CONTAINED_VALUE
 
+    # =========================unwrap_or_else()=================
+    def test_unwrap_or_else_should_return_contained_value(self, ok: Ok[int]) -> None:
+        assert ok.unwrap_or_else(len) == self.CONTAINED_VALUE
+
+    def test_unwrap_or_else_should_not_call_default_fn(self, ok: Ok[int]) -> None:
+        default_fn = Mock()
+        ok.unwrap_or_else(default_fn)
+        default_fn.assert_not_called()
+
 
 class TestErr:
     CONTAINED_VALUE = "Failure"
@@ -47,6 +58,19 @@ class TestErr:
     def test_unwrap_or_should_return_default(self, err: Err[str]) -> None:
         assert err.unwrap_or(200) == 200
 
+    # =========================unwrap_or_else()=================
+    def test_unwrap_or_else_should_return_default_fn_result(
+        self, err: Err[str]
+    ) -> None:
+        assert err.unwrap_or_else(len) == len(self.CONTAINED_VALUE)
+
+    def test_unwrap_or_else_should_call_default_fn_once_with_contained_value(
+        self, err: Err[str]
+    ) -> None:
+        default_fn = Mock()
+        err.unwrap_or_else(default_fn)
+        default_fn.assert_called_once_with(self.CONTAINED_VALUE)
+
 
 # ========================================================================
 # ===                           Options                                ===
@@ -66,6 +90,17 @@ class TestSome:
     def test_unwrap_or_should_return_contained_value(self, some: Some[int]) -> None:
         assert some.unwrap_or(200) == self.CONTAINED_VALUE
 
+    # =========================unwrap_or_else()=================
+    def test_unwrap_or_else_should_return_contained_value(
+        self, some: Some[int]
+    ) -> None:
+        assert some.unwrap_or_else(lambda: 200) == self.CONTAINED_VALUE
+
+    def test_unwrap_or_else_should_not_call_default_fn(self, some: Some[int]) -> None:
+        default_fn = Mock()
+        some.unwrap_or_else(default_fn)
+        default_fn.assert_not_called()
+
 
 class TestNothing:
     # =========================unwrap()=========================
@@ -76,3 +111,12 @@ class TestNothing:
     # =========================unwrap_or()======================
     def test_unwrap_or_should_return_default(self) -> None:
         assert NOTHING.unwrap_or(200) == 200
+
+    # =========================unwrap_or_else()=================
+    def test_unwrap_or_else_should_return_default_fn_result(self) -> None:
+        assert NOTHING.unwrap_or_else(lambda: 200) == 200
+
+    def test_unwrap_or_else_should_call_default_fn_once(self) -> None:
+        default_fn = Mock()
+        NOTHING.unwrap_or_else(default_fn)
+        default_fn.assert_called_once()

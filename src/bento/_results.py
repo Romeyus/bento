@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, override
 
@@ -21,6 +22,10 @@ class _Result[T, E](ABC):
     def unwrap_or(self, default: T) -> T:
         """Returns the contained value or `default`."""
 
+    @abstractmethod
+    def unwrap_or_else(self, default_fn: Callable[[E], T]) -> T:
+        """Returns the contained value or the result of `default_fn`."""
+
 
 @dataclass(frozen=True, slots=True)
 class Ok[T, E = Any](_Result[T, E]):
@@ -36,6 +41,10 @@ class Ok[T, E = Any](_Result[T, E]):
 
     @override
     def unwrap_or(self, default: T) -> T:
+        return self.value
+
+    @override
+    def unwrap_or_else(self, default_fn: Callable[[E], T]) -> T:
         return self.value
 
 
@@ -55,6 +64,10 @@ class Err[E, T = Any](_Result[T, E]):
     def unwrap_or(self, default: T) -> T:
         return default
 
+    @override
+    def unwrap_or_else(self, default_fn: Callable[[E], T]) -> T:
+        return default_fn(self.value)
+
 
 # ========================================================================
 # ===                           Options                                ===
@@ -71,6 +84,10 @@ class _Option[T](ABC):
     def unwrap_or(self, default: T) -> T:
         """Returns the contained value or `default`."""
 
+    @abstractmethod
+    def unwrap_or_else(self, default_fn: Callable[[], T]) -> T:
+        """Returns the contained value or the result of `default_fn`."""
+
 
 @dataclass(frozen=True, slots=True)
 class Some[T](_Option[T]):
@@ -82,6 +99,10 @@ class Some[T](_Option[T]):
 
     @override
     def unwrap_or(self, default: T) -> T:
+        return self.value
+
+    @override
+    def unwrap_or_else(self, default_fn: Callable[[], T]) -> T:
         return self.value
 
 
@@ -96,6 +117,10 @@ class Nothing[T = Any](_Option[T]):
     @override
     def unwrap_or(self, default: T) -> T:
         return default
+
+    @override
+    def unwrap_or_else(self, default_fn: Callable[[], T]) -> T:
+        return default_fn()
 
 
 NOTHING = Nothing()
