@@ -33,18 +33,22 @@ class Ok[T, E = Any](_Result[T, E]):
 
     @override
     def unwrap(self) -> T:
+        """Returns the contained value."""
         return self.value
 
     @override
     def unwrap_err(self) -> E:
+        """Raises an `UnwrapError`."""
         raise UnwrapError(f"Called Result.unwrap_err() on an Ok, value={self.value!r}")
 
     @override
     def unwrap_or(self, default: T) -> T:
+        """Returns the contained value."""
         return self.value
 
     @override
     def unwrap_or_else(self, default_fn: Callable[[E], T]) -> T:
+        """Returns the contained value."""
         return self.value
 
 
@@ -54,18 +58,22 @@ class Err[E, T = Any](_Result[T, E]):
 
     @override
     def unwrap(self) -> T:
+        """Raises an `UnwrapError`."""
         raise UnwrapError(f"Called Result.unwrap() on an Err, value={self.value!r}")
 
     @override
     def unwrap_err(self) -> E:
+        """Returns the contained value."""
         return self.value
 
     @override
     def unwrap_or(self, default: T) -> T:
+        """Returns `default`."""
         return default
 
     @override
     def unwrap_or_else(self, default_fn: Callable[[E], T]) -> T:
+        """Returns the result of `default_fn`."""
         return default_fn(self.value)
 
 
@@ -95,14 +103,17 @@ class Some[T](_Option[T]):
 
     @override
     def unwrap(self) -> T:
+        """Returns the contained value."""
         return self.value
 
     @override
     def unwrap_or(self, default: T) -> T:
+        """Returns the contained value."""
         return self.value
 
     @override
     def unwrap_or_else(self, default_fn: Callable[[], T]) -> T:
+        """Returns the contained value."""
         return self.value
 
 
@@ -112,14 +123,17 @@ class Nothing[T = Any](_Option[T]):
 
     @override
     def unwrap(self) -> T:
+        """Raises an `UnwrapError`."""
         raise UnwrapError("Called Option.unwrap() on a Nothing")
 
     @override
     def unwrap_or(self, default: T) -> T:
+        """Returns `default`."""
         return default
 
     @override
     def unwrap_or_else(self, default_fn: Callable[[], T]) -> T:
+        """Returns the result of `default_fn`."""
         return default_fn()
 
 
@@ -130,6 +144,8 @@ NOTHING = Nothing()
 # ===                           Errors                                 ===
 # ========================================================================
 class UnwrapError(Exception):
+    """Raised when unwrapping a contained value from a `Result` or `Option` fails."""
+
     @override
     def __init__(self, message: str) -> None:
         super().__init__(message)
