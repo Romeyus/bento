@@ -81,6 +81,15 @@ class TestOk:
     def test_or_should_return_self(self, ok: Ok[int], result: Result[int, str]) -> None:
         assert ok.or_(result) is ok
 
+    # =========================or_else()========================
+    def test_or_else_should_return_self(self, ok: Ok[int]) -> None:
+        assert ok.or_else(lambda e: Ok(e.upper())) is ok
+
+    def test_or_else_should_not_call_result_fn(self, ok: Ok[int]) -> None:
+        result_fn = Mock()
+        ok.or_else(result_fn)
+        result_fn.assert_not_called()
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.unwrap() == self.CONTAINED_VALUE
@@ -180,6 +189,19 @@ class TestErr:
         self, err: Err[str], result: Result[int, str]
     ) -> None:
         assert err.or_(result) is result
+
+    # =========================or_else()========================
+    def test_or_else_should_return_result_fn_result(self, err: Err[str]) -> None:
+        assert err.or_else(lambda e: Err(e.upper())) == Err(
+            self.CONTAINED_VALUE.upper()
+        )
+
+    def test_or_else_should_call_result_fn_once_with_contained_value(
+        self, err: Err[str]
+    ) -> None:
+        result_fn = Mock()
+        err.or_else(result_fn)
+        result_fn.assert_called_once_with(self.CONTAINED_VALUE)
 
     # =========================unwrap()=========================
     def test_unwrap_should_raise_unwrap_error(self, err: Err[str]) -> None:
@@ -281,6 +303,15 @@ class TestSome:
     def test_or_should_return_self(self, some: Some[int], option: Option[int]) -> None:
         assert some.or_(option) is some
 
+    # =========================or_else()========================
+    def test_or_else_should_return_self(self, some: Some[int]) -> None:
+        assert some.or_else(lambda: Some(500)) is some
+
+    def test_or_else_should_not_call_option_fn(self, some: Some[int]) -> None:
+        option_fn = Mock()
+        some.or_else(option_fn)
+        option_fn.assert_not_called()
+
     # =========================unwrap()=========================
     def test_unwrap_should_return_contained_value(self, some: Some[int]) -> None:
         assert some.unwrap() == self.CONTAINED_VALUE
@@ -352,6 +383,15 @@ class TestNothing:
     @pytest.mark.parametrize("option", [Some(500), NOTHING])
     def test_or_should_return_option(self, option: Option[int]) -> None:
         assert NOTHING.or_(option) is option
+
+    # =========================or_else()========================
+    def test_or_else_should_return_option_fn_result(self) -> None:
+        assert NOTHING.or_else(lambda: Some(500)) == Some(500)
+
+    def test_or_else_should_call_option_fn_once(self) -> None:
+        option_fn = Mock()
+        NOTHING.or_else(option_fn)
+        option_fn.assert_called_once()
 
     # =========================unwrap()=========================
     def test_unwrap_should_raise_unwrap_error(self) -> None:

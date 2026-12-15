@@ -39,6 +39,10 @@ class _Result[T, E](ABC):
         """Returns `result`. If `self` is an `Ok`, returns `self`."""
 
     @abstractmethod
+    def or_else[F](self, result_fn: Callable[[E], Result[T, F]]) -> Result[T, F]:
+        """Returns the result of `result_fn`. If `self` is an `Ok`, returns `self`."""
+
+    @abstractmethod
     def unwrap(self) -> T:
         """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError`."""
 
@@ -91,6 +95,11 @@ class Ok[T, E = Any](_Result[T, E]):
 
     @override
     def or_[F](self, result: Result[T, F]) -> Result[T, F]:
+        """Returns `self`."""
+        return cast(Result[T, F], self)
+
+    @override
+    def or_else[F](self, result_fn: Callable[[E], Result[T, F]]) -> Result[T, F]:
         """Returns `self`."""
         return cast(Result[T, F], self)
 
@@ -155,6 +164,11 @@ class Err[E, T = Any](_Result[T, E]):
         return result
 
     @override
+    def or_else[F](self, result_fn: Callable[[E], Result[T, F]]) -> Result[T, F]:
+        """Returns the result of `result_fn`."""
+        return result_fn(self.value)
+
+    @override
     def unwrap(self) -> T:
         """Raises an `UnwrapError`."""
         raise UnwrapError(f"Called Result.unwrap() on an Err, value={self.value!r}")
@@ -204,7 +218,11 @@ class _Option[T](ABC):
 
     @abstractmethod
     def or_(self, option: Option[T]) -> Option[T]:
-        """Returns `option`. If `self` is an `Ok`, returns `self`."""
+        """Returns `option`. If `self` is a `Some`, returns `self`."""
+
+    @abstractmethod
+    def or_else(self, option_fn: Callable[[], Option[T]]) -> Option[T]:
+        """Returns the result of `option_fn`. If `self` is a `Some`, returns `self`."""
 
     @abstractmethod
     def unwrap(self) -> T:
@@ -250,6 +268,11 @@ class Some[T](_Option[T]):
 
     @override
     def or_(self, option: Option[T]) -> Option[T]:
+        """Returns `self`."""
+        return self
+
+    @override
+    def or_else(self, option_fn: Callable[[], Option[T]]) -> Option[T]:
         """Returns `self`."""
         return self
 
@@ -302,6 +325,11 @@ class Nothing[T = Any](_Option[T]):
     def or_(self, option: Option[T]) -> Option[T]:
         """Returns `option`."""
         return option
+
+    @override
+    def or_else(self, option_fn: Callable[[], Option[T]]) -> Option[T]:
+        """Returns the result of `option_fn`."""
+        return option_fn()
 
     @override
     def unwrap(self) -> T:
