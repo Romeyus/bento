@@ -258,6 +258,24 @@ class TestSome:
         some.and_then(option_fn)
         option_fn.assert_called_once_with(self.CONTAINED_VALUE)
 
+    # =========================filter()=========================
+    def test_filter_should_return_self_if_predicate_result_is_true(
+        self, some: Some[int]
+    ) -> None:
+        assert some.filter(lambda _: True) is some
+
+    def test_filter_should_return_nothing_if_predicate_result_is_false(
+        self, some: Some[int]
+    ) -> None:
+        assert some.filter(lambda _: False) is NOTHING
+
+    def test_filter_should_call_predicate_once_with_contained_value(
+        self, some: Some[int]
+    ) -> None:
+        predicate = Mock()
+        some.filter(predicate)
+        predicate.assert_called_once_with(self.CONTAINED_VALUE)
+
     # =========================map()============================
     def test_map_should_return_some_containing_fn_result(self, some: Some[int]) -> None:
         assert some.map(lambda x: x * 2) == Some(self.CONTAINED_VALUE * 2)
@@ -346,6 +364,16 @@ class TestNothing:
         option_fn = Mock()
         NOTHING.and_then(option_fn)
         option_fn.assert_not_called()
+
+    # =========================filter()=========================
+    @pytest.mark.parametrize("predicate_result", [True, False])
+    def test_filter_should_return_nothing(self, predicate_result: bool) -> None:
+        assert NOTHING.filter(lambda _: predicate_result) is NOTHING
+
+    def test_filter_should_not_call_predicate(self) -> None:
+        predicate = Mock()
+        NOTHING.filter(predicate)
+        predicate.assert_not_called()
 
     # =========================map()============================
     def test_map_should_return_nothing(self) -> None:

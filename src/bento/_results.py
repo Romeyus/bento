@@ -205,6 +205,10 @@ class _Option[T](ABC):
         """Returns the result of `option_fn`. If `self` is a `Nothing`, returns `NOTHING`."""
 
     @abstractmethod
+    def filter(self, predicate: Callable[[T], bool]) -> Option[T]:
+        """Returns `self` if `self` is a `Some` and `predicate` result is `True`, otherwise returns `NOTHING`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
         """Returns a `Some` containing the result of `fn`. If `self` is a `Nothing`, returns `NOTHING`."""
 
@@ -250,6 +254,11 @@ class Some[T](_Option[T]):
     def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
         """Returns the result of `option_fn`."""
         return option_fn(self.value)
+
+    @override
+    def filter(self, predicate: Callable[[T], bool]) -> Option[T]:
+        """Returns `self` if `predicate` result is `True`, otherwise returns `NOTHING`."""
+        return self if predicate(self.value) else NOTHING
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Option[U]:
@@ -303,6 +312,11 @@ class Nothing[T = Any](_Option[T]):
 
     @override
     def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
+        """Returns `NOTHING`."""
+        return NOTHING
+
+    @override
+    def filter(self, predicate: Callable[[T], bool]) -> Option[T]:
         """Returns `NOTHING`."""
         return NOTHING
 
