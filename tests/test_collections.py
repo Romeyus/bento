@@ -62,6 +62,10 @@ class TestMap:
         with pytest.raises(KeyError):
             map["four"]
 
+    # =========================__iter__()=======================
+    def test__iter__should_return_iterator_of_keys(self, map: Map[str, int]) -> None:
+        assert tuple(iter(map)) == tuple(iter(self.DATA))
+
 
 class TestMutMap:
     DATA: ClassVar = TestMap.DATA

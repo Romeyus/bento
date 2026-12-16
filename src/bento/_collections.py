@@ -1,4 +1,4 @@
-from collections.abc import Mapping, MutableMapping
+from collections.abc import Iterator, Mapping, MutableMapping
 from dataclasses import dataclass, field
 
 
@@ -17,6 +17,9 @@ class Map[K, V]:
 
     def __getitem__(self, key: K) -> V:
         return self.data[key]
+
+    def __iter__(self) -> Iterator[K]:
+        return iter(self.data)
 
 
 @dataclass(frozen=True, slots=True)
