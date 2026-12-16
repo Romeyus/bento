@@ -23,6 +23,10 @@ class _Result[T, E](ABC):
         """Returns a `Some` with the contained value. If `self` is an `Ok`, returns `NOTHING`."""
 
     @abstractmethod
+    def expect(self, message: str) -> T:
+        """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError` containing `message`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns `self`."""
 
@@ -85,6 +89,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def err(self) -> Option[E]:
         """Returns `NOTHING`."""
         return NOTHING
+
+    @override
+    def expect(self, message: str) -> T:
+        """Returns the contained value."""
+        return self.value
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
@@ -162,6 +171,11 @@ class Err[E, T = Any](_Result[T, E]):
         return Some(self.value)
 
     @override
+    def expect(self, message: str) -> T:
+        """Raises an `UnwrapError` containing `message`."""
+        raise UnwrapError(message)
+
+    @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns `self`."""
         return cast(Result[U, E], self)
@@ -233,6 +247,10 @@ class _Option[T](ABC):
         """Returns the result of `option_fn`. If `self` is a `Nothing`, returns `NOTHING`."""
 
     @abstractmethod
+    def expect(self, message: str) -> T:
+        """Returns the contained value. If `self` is a `Nothing`, raises an `UnwrapError` containing `message`."""
+
+    @abstractmethod
     def filter(self, predicate: Callable[[T], bool]) -> Option[T]:
         """Returns `self` if `self` is a `Some` and `predicate` result is `True`, otherwise returns `NOTHING`."""
 
@@ -286,6 +304,11 @@ class Some[T](_Option[T]):
     def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
         """Returns the result of `option_fn`."""
         return option_fn(self.value)
+
+    @override
+    def expect(self, message: str) -> T:
+        """Returns the contained value."""
+        return self.value
 
     @override
     def filter(self, predicate: Callable[[T], bool]) -> Option[T]:
@@ -351,6 +374,11 @@ class Nothing[T = Any](_Option[T]):
     def and_then[U](self, option_fn: Callable[[T], Option[U]]) -> Option[U]:
         """Returns `NOTHING`."""
         return NOTHING
+
+    @override
+    def expect(self, message: str) -> T:
+        """Raises an `UnwrapError` containing `message`."""
+        raise UnwrapError(message)
 
     @override
     def filter(self, predicate: Callable[[T], bool]) -> Option[T]:

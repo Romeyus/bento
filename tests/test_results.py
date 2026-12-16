@@ -37,6 +37,10 @@ class TestOk:
     def test_err_should_return_nothing(self, ok: Ok[int]) -> None:
         assert ok.err() is NOTHING
 
+    # =========================expect()=========================
+    def test_expect_should_return_contained_value(self, ok: Ok[int]) -> None:
+        assert ok.expect("Testing expect") == self.CONTAINED_VALUE
+
     # =========================map()============================
     def test_map_should_return_ok_containing_fn_result(self, ok: Ok[int]) -> None:
         assert ok.map(lambda x: x * 2) == Ok(self.CONTAINED_VALUE * 2)
@@ -147,6 +151,13 @@ class TestErr:
     # =========================err()============================
     def test_err_should_return_some_with_contained_value(self, err: Err[str]) -> None:
         assert err.err() == Some(self.CONTAINED_VALUE)
+
+    # =========================expect()=========================
+    def test_expect_should_raise_unwrap_error_containing_message(
+        self, err: Err[str]
+    ) -> None:
+        with pytest.raises(UnwrapError, match="Testing expect"):
+            err.expect("Testing expect")
 
     # =========================map()============================
     def test_map_should_return_self(self, err: Err[str]) -> None:
@@ -274,6 +285,10 @@ class TestSome:
         some.and_then(option_fn)
         option_fn.assert_called_once_with(self.CONTAINED_VALUE)
 
+    # =========================expect()=========================
+    def test_expect_should_return_contained_value(self, some: Some[int]) -> None:
+        assert some.expect("Testing expect") == self.CONTAINED_VALUE
+
     # =========================filter()=========================
     def test_filter_should_return_self_if_predicate_result_is_true(
         self, some: Some[int]
@@ -384,6 +399,11 @@ class TestNothing:
         option_fn = Mock()
         NOTHING.and_then(option_fn)
         option_fn.assert_not_called()
+
+    # =========================expect()=========================
+    def test_expect_should_raise_unwrap_error_containing_message(self) -> None:
+        with pytest.raises(UnwrapError, match="Testing expect"):
+            NOTHING.expect("Testing expect")
 
     # =========================filter()=========================
     @pytest.mark.parametrize("predicate_result", [True, False])
