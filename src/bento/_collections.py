@@ -15,13 +15,13 @@ class Map[K, V](ABC):
     @abstractmethod
     def __getitem__(self, key: K) -> V: ...
 
-    @abstractmethod
     def get(self, key: K) -> Option[V]:
         """
         Returns:
             - `Some(t)` if `key` is in `self` (where `t` is the corresponding value), or
             - `NOTHING` if `key` is not in `self`
         """
+        return Some(self[key]) if key in self else NOTHING
 
     def get_or(self, default: V, key: K) -> V:
         """Returns the corresponding value if `key` is in `self` otherwise returns `default`."""
@@ -43,10 +43,6 @@ class _Map[K, V](Map[K, V]):
     @override
     def __getitem__(self, key: K) -> V:
         return self._data[key]
-
-    @override
-    def get(self, key: K) -> Option[V]:
-        return Some(self[key]) if key in self else NOTHING
 
 
 def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
