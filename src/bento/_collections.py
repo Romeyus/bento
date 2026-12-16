@@ -1,0 +1,39 @@
+from abc import ABC, abstractmethod
+from collections.abc import Callable, Mapping
+from typing import override
+
+from ._results import NOTHING, Option, Some
+
+
+# ========================================================================
+# ===                           Maps                                   ===
+# ========================================================================
+class Map[K, V](ABC):
+    @abstractmethod
+    def get(self, key: K) -> Option[V]:
+        """
+        Returns:
+            - `Some(t)` if `key` is in `self` (where `t` is the corresponding value), or
+            - `NOTHING` if `key` is not in `self`
+        """
+
+    def get_or(self, default: V, key: K) -> V:
+        """Returns the corresponding value if `key` is in `self` otherwise returns `default`."""
+        return self.get(key).unwrap_or(default)
+
+    def get_or_else(self, default_fn: Callable[[], V], key: K) -> V:
+        """Returns the corresponding value if `key` is in `self` otherwise returns the result of `default_fn`."""
+        return self.get(key).unwrap_or_else(default_fn)
+
+
+class _Map[K, V](Map[K, V]):
+    def __init__(self, data: Mapping[K, V] | None = None) -> None:
+        self._data = dict(data) if data is not None else {}
+
+    @override
+    def get(self, key: K) -> Option[V]:
+        return Some(self._data[key]) if key in self._data else NOTHING
+
+
+def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
+    return _Map[K, V](data)

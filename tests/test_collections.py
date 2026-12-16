@@ -1,0 +1,68 @@
+from typing import ClassVar
+from unittest.mock import Mock
+
+import pytest
+
+from bento import NOTHING, Map, Some, new_map
+
+
+# ========================================================================
+# ===                           Maps                                   ===
+# ========================================================================
+class TestMap:
+    DATA: ClassVar = {"one": 1, "two": 2, "three": 3}
+
+    @pytest.fixture
+    def map(self) -> Map[str, int]:
+        return new_map(self.DATA)
+
+    # =========================get()=========================
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_get_should_return_some_with_corresponding_value_if_key_is_in_self(
+        self, map: Map[str, int], key: str
+    ) -> None:
+        assert map.get(key) == Some(self.DATA[key])
+
+    def test_get_should_return_nothing_if_key_is_not_in_self(
+        self, map: Map[str, int]
+    ) -> None:
+        assert map.get("four") is NOTHING
+
+    # =========================get_or()======================
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_get_or_should_return_corresponding_value_if_key_is_in_self(
+        self, map: Map[str, int], key: str
+    ) -> None:
+        assert map.get_or(100, key) == self.DATA[key]
+
+    def test_get_or_should_return_default_if_key_is_not_in_self(
+        self, map: Map[str, int]
+    ) -> None:
+        assert map.get_or(100, "four") == 100
+
+    # =========================get_or_else()=================
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_get_or_else_should_return_corresponding_value_if_key_is_in_self(
+        self, map: Map[str, int], key: str
+    ) -> None:
+        assert map.get_or_else(lambda: 100, key) == self.DATA[key]
+
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_get_or_else_should_not_call_default_fn_if_key_is_in_self(
+        self, map: Map[str, int], key: str
+    ) -> None:
+        default_fn = Mock()
+        map.get_or_else(default_fn, key)
+        default_fn.assert_not_called()
+
+    def test_get_or_else_should_return_default_fn_result_if_key_is_not_in_self(
+        self, map: Map[str, int]
+    ) -> None:
+        assert map.get_or_else(lambda: 100, "four") == 100
+
+    def test_get_or_else_should_call_default_fn_once_if_key_is_not_in_self(
+        self, map: Map[str, int]
+    ) -> None:
+        default_fn = Mock()
+        map.get_or_else(default_fn, "four")
+        default_fn.assert_called_once()
