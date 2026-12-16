@@ -332,6 +332,10 @@ class TestSome:
         some.map_or_else(default_fn, lambda x: x * 2)
         default_fn.assert_not_called()
 
+    # =========================ok_or()==========================
+    def test_ok_or_should_return_ok_with_contained_value(self, some: Some[int]) -> None:
+        assert some.ok_or("Failure") == Ok(self.CONTAINED_VALUE)
+
     # =========================or_()============================
     @pytest.mark.parametrize("option", [Some(500), NOTHING])
     def test_or_should_return_self(self, some: Some[int], option: Option[int]) -> None:
@@ -422,6 +426,10 @@ class TestNothing:
         fn = Mock()
         NOTHING.map_or_else(lambda: 500, fn)
         fn.assert_not_called()
+
+    # =========================ok_or()==========================
+    def test_ok_or_should_return_err_containing_error(self) -> None:
+        assert NOTHING.ok_or("Failure") == Err("Failure")
 
     # =========================or_()============================
     @pytest.mark.parametrize("option", [Some(500), NOTHING])
