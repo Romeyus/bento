@@ -45,6 +45,10 @@ class TestMap:
     def test__iter__should_return_iterator_of_keys(self, map: Map[str, int]) -> None:
         assert tuple(iter(map)) == tuple(iter(self.DATA))
 
+    # =========================__len__()=====================
+    def test__len__should_return_length(self, map: Map[str, int]) -> None:
+        assert len(map) == len(self.DATA)
+
     # =========================get()=========================
     @pytest.mark.parametrize("key", ["one", "two", "three"])
     def test_get_should_return_some_with_corresponding_value_if_key_is_in_self(

@@ -18,6 +18,9 @@ class Map[K, V](ABC):
     @abstractmethod
     def __iter__(self) -> Iterator[K]: ...
 
+    @abstractmethod
+    def __len__(self) -> int: ...
+
     def get(self, key: K) -> Option[V]:
         """
         Returns:
@@ -50,6 +53,10 @@ class _Map[K, V](Map[K, V]):
     @override
     def __iter__(self) -> Iterator[K]:
         return iter(self._data)
+
+    @override
+    def __len__(self) -> int:
+        return len(self._data)
 
 
 def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
