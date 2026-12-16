@@ -10,6 +10,9 @@ from ._results import NOTHING, Option, Some
 # ========================================================================
 class Map[K, V](ABC):
     @abstractmethod
+    def __contains__(self, key: K) -> bool: ...
+
+    @abstractmethod
     def get(self, key: K) -> Option[V]:
         """
         Returns:
@@ -31,8 +34,12 @@ class _Map[K, V](Map[K, V]):
         self._data = dict(data) if data is not None else {}
 
     @override
+    def __contains__(self, key: K) -> bool:
+        return key in self._data
+
+    @override
     def get(self, key: K) -> Option[V]:
-        return Some(self._data[key]) if key in self._data else NOTHING
+        return Some(self._data[key]) if key in self else NOTHING
 
 
 def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
