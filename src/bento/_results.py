@@ -27,6 +27,10 @@ class _Result[T, E](ABC):
         """Returns the contained value. If `self` is an `Err`, raises an `UnwrapError` containing `message`."""
 
     @abstractmethod
+    def expect_err(self, message: str) -> E:
+        """Returns the contained value. If `self` is an `Ok`, raises an `UnwrapError` containing `message`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns `self`."""
 
@@ -94,6 +98,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def expect(self, message: str) -> T:
         """Returns the contained value."""
         return self.value
+
+    @override
+    def expect_err(self, message: str) -> E:
+        """Raises an `UnwrapError` containing `message`."""
+        raise UnwrapError(message)
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
@@ -174,6 +183,11 @@ class Err[E, T = Any](_Result[T, E]):
     def expect(self, message: str) -> T:
         """Raises an `UnwrapError` containing `message`."""
         raise UnwrapError(message)
+
+    @override
+    def expect_err(self, message: str) -> E:
+        """Returns the contained value."""
+        return self.value
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:

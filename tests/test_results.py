@@ -41,6 +41,13 @@ class TestOk:
     def test_expect_should_return_contained_value(self, ok: Ok[int]) -> None:
         assert ok.expect("Testing expect") == self.CONTAINED_VALUE
 
+    # =========================expect_err()=====================
+    def test_expect_err_should_raise_unwrap_error_containing_message(
+        self, ok: Ok[int]
+    ) -> None:
+        with pytest.raises(UnwrapError, match="Testing expect_err"):
+            ok.expect_err("Testing expect_err")
+
     # =========================map()============================
     def test_map_should_return_ok_containing_fn_result(self, ok: Ok[int]) -> None:
         assert ok.map(lambda x: x * 2) == Ok(self.CONTAINED_VALUE * 2)
@@ -158,6 +165,10 @@ class TestErr:
     ) -> None:
         with pytest.raises(UnwrapError, match="Testing expect"):
             err.expect("Testing expect")
+
+    # =========================expect_err()=====================
+    def test_expect_err_should_return_contained_value(self, err: Err[str]) -> None:
+        assert err.expect_err("Testing expect_err") == self.CONTAINED_VALUE
 
     # =========================map()============================
     def test_map_should_return_self(self, err: Err[str]) -> None:
