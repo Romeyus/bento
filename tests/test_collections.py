@@ -146,6 +146,11 @@ class TestMutMap:
         map[key] = value
         assert map[key] == value
 
+    # =========================clear()======================
+    def test_clear_should_remove_all_items(self, map: MutMap[str, int]) -> None:
+        map.clear()
+        assert len(map) == 0
+
     # =========================pop()========================
     @pytest.mark.parametrize("key", ["one", "two", "three"])
     def test_pop_should_remove_key_if_key_is_in_self(

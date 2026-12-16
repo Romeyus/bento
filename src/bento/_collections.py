@@ -81,6 +81,9 @@ class MutMap[K, V](Map[K, V], ABC):
     @abstractmethod
     def __setitem__(self, key: K, value: V) -> None: ...
 
+    @abstractmethod
+    def clear(self) -> None: ...
+
     def pop(self, key: K) -> Option[V]:
         """
         Removes the corresponding value, then returns:
@@ -101,6 +104,10 @@ class _MutMap[K, V](MutMap[K, V], _Map[K, V]):
     @override
     def __setitem__(self, key: K, value: V) -> None:
         self._data[key] = value
+
+    @override
+    def clear(self) -> None:
+        self._data.clear()
 
 
 def new_mut_map[K, V](data: Mapping[K, V] | None = None) -> MutMap[K, V]:
