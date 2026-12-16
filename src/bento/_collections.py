@@ -9,6 +9,9 @@ from dataclasses import dataclass, field
 class Map[K, V]:
     data: Mapping[K, V] = field(default_factory=frozendict[K, V])
 
+    def __bool__(self) -> bool:
+        return bool(self.data)
+
 
 @dataclass(frozen=True, slots=True)
 class MutMap[K, V](Map[K, V]):
