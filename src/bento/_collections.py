@@ -12,6 +12,9 @@ class Map[K, V]:
     def __bool__(self) -> bool:
         return bool(self.data)
 
+    def __contains__(self, key: K) -> bool:
+        return key in self.data
+
 
 @dataclass(frozen=True, slots=True)
 class MutMap[K, V](Map[K, V]):
