@@ -37,6 +37,17 @@ class Map[K, V](ABC):
         """Returns the corresponding value if `key` is in `self` otherwise returns the result of `default_fn`."""
         return self.get(key).unwrap_or_else(default_fn)
 
+    def items(self) -> Iterator[tuple[K, V]]:
+        for k in self:
+            yield k, self[k]
+
+    def keys(self) -> Iterator[K]:
+        return iter(self)
+
+    def values(self) -> Iterator[V]:
+        for k in self:
+            yield self[k]
+
 
 class _Map[K, V](Map[K, V]):
     def __init__(self, data: Mapping[K, V] | None = None) -> None:

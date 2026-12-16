@@ -99,3 +99,17 @@ class TestMap:
         default_fn = Mock()
         map.get_or_else(default_fn, "four")
         default_fn.assert_called_once()
+
+    # =========================items()=======================
+    def test_items_should_return_iterator_of_keys_and_values(
+        self, map: Map[str, int]
+    ) -> None:
+        assert tuple(map.items()) == tuple(self.DATA.items())
+
+    # =========================keys()========================
+    def test_keys_should_return_iterator_of_keys(self, map: Map[str, int]) -> None:
+        assert tuple(map.keys()) == tuple(self.DATA.keys())
+
+    # =========================values()======================
+    def test_values_should_return_iterator_of_values(self, map: Map[str, int]) -> None:
+        assert tuple(map.values()) == tuple(self.DATA.values())
