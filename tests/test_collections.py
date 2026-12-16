@@ -2,7 +2,7 @@ from typing import ClassVar
 
 import pytest
 
-from bento import Map, MutMap
+from bento import NOTHING, Map, MutMap, Some
 
 
 # ========================================================================
@@ -72,6 +72,24 @@ class TestMap:
 
     def test__len__should_return_length(self, map: Map[str, int]) -> None:
         assert len(map) == len(self.DATA)
+
+    # =========================get()===========================
+    @pytest.mark.parametrize("key", ["one", "two", "three", "four"])
+    def test_get_should_return_nothing_if_self_does_not_contain_data(
+        self, key: str
+    ) -> None:
+        assert Map[str, int]().get(key) is NOTHING
+
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_get_should_return_some_with_corresponding_value_if_key_is_in_self(
+        self, map: Map[str, int], key: str
+    ) -> None:
+        assert map.get(key) == Some(self.DATA[key])
+
+    def test_get_should_return_nothing_if_key_is_not_in_self(
+        self, map: Map[str, int]
+    ) -> None:
+        assert map.get("four") is NOTHING
 
 
 class TestMutMap:

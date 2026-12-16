@@ -1,6 +1,8 @@
 from collections.abc import Iterator, Mapping, MutableMapping
 from dataclasses import dataclass, field
 
+from ._results import NOTHING, Option, Some
+
 
 # ========================================================================
 # ===                           Maps                                   ===
@@ -23,6 +25,14 @@ class Map[K, V]:
 
     def __len__(self) -> int:
         return len(self.data)
+
+    def get(self, key: K) -> Option[V]:
+        """
+        Returns:
+            - `Some(t)` if `key` is in `self` (where `t` is the corresponding value), or
+            - `NOTHING` if `key` is not in `self`
+        """
+        return Some(self[key]) if key in self else NOTHING
 
 
 @dataclass(frozen=True, slots=True)
