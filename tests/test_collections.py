@@ -42,6 +42,26 @@ class TestMap:
     ) -> None:
         assert ("four" in map) is False
 
+    # =========================__getitem__()=====================
+    @pytest.mark.parametrize("key", ["one", "two", "three", "four"])
+    def test__getitem__should_raise_key_error_if_self_does_not_contain_data(
+        self, key: str
+    ) -> None:
+        with pytest.raises(KeyError):
+            Map[str, int]()[key]
+
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test__getitem__should_return_corresponding_value_if_key_is_in_self(
+        self, map: Map[str, int], key: str
+    ) -> None:
+        assert map[key] == self.DATA[key]
+
+    def test__getitem__should_raise_key_error_if_key_is_not_in_self(
+        self, map: Map[str, int]
+    ) -> None:
+        with pytest.raises(KeyError):
+            map["four"]
+
 
 class TestMutMap:
     DATA: ClassVar = TestMap.DATA

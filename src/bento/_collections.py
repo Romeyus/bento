@@ -15,6 +15,9 @@ class Map[K, V]:
     def __contains__(self, key: K) -> bool:
         return key in self.data
 
+    def __getitem__(self, key: K) -> V:
+        return self.data[key]
+
 
 @dataclass(frozen=True, slots=True)
 class MutMap[K, V](Map[K, V]):
