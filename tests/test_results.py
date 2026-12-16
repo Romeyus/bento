@@ -33,6 +33,10 @@ class TestOk:
         ok.and_then(result_fn)
         result_fn.assert_called_once_with(self.CONTAINED_VALUE)
 
+    # =========================err()============================
+    def test_err_should_return_nothing(self, ok: Ok[int]) -> None:
+        assert ok.err() is NOTHING
+
     # =========================map()============================
     def test_map_should_return_ok_containing_fn_result(self, ok: Ok[int]) -> None:
         assert ok.map(lambda x: x * 2) == Ok(self.CONTAINED_VALUE * 2)
@@ -135,6 +139,10 @@ class TestErr:
         result_fn = Mock()
         err.and_then(result_fn)
         result_fn.assert_not_called()
+
+    # =========================err()============================
+    def test_err_should_return_some_with_contained_value(self, err: Err[str]) -> None:
+        assert err.err() == Some(self.CONTAINED_VALUE)
 
     # =========================map()============================
     def test_map_should_return_self(self, err: Err[str]) -> None:

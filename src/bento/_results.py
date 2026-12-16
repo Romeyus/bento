@@ -19,6 +19,10 @@ class _Result[T, E](ABC):
         """Returns the result of `result_fn`. If `self` is an `Err`, returns `self`."""
 
     @abstractmethod
+    def err(self) -> Option[E]:
+        """Returns a `Some` with the contained value. If `self` is an `Ok`, returns `NOTHING`."""
+
+    @abstractmethod
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
         """Returns an `Ok` containing the result of `fn`. If `self` is an `Err`, returns `self`."""
 
@@ -72,6 +76,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def and_then[U](self, result_fn: Callable[[T], Result[U, E]]) -> Result[U, E]:
         """Returns the result of `result_fn`."""
         return result_fn(self.value)
+
+    @override
+    def err(self) -> Option[E]:
+        """Returns `NOTHING`."""
+        return NOTHING
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
@@ -137,6 +146,11 @@ class Err[E, T = Any](_Result[T, E]):
     def and_then[U](self, result_fn: Callable[[T], Result[U, E]]) -> Result[U, E]:
         """Returns `self`."""
         return cast(Result[U, E], self)
+
+    @override
+    def err(self) -> Option[E]:
+        """Returns a `Some` with the contained value."""
+        return Some(self.value)
 
     @override
     def map[U](self, fn: Callable[[T], U]) -> Result[U, E]:
