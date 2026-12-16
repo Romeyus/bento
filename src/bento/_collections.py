@@ -81,6 +81,17 @@ class MutMap[K, V](Map[K, V], ABC):
     @abstractmethod
     def __setitem__(self, key: K, value: V) -> None: ...
 
+    def pop(self, key: K) -> Option[V]:
+        """
+        Removes the corresponding value, then returns:
+            - `Some(t)` if `key` is in `self` (where `t` is the corresponding value), or
+            - `NOTHING` if `key` is not in `self`
+        """
+        option = self.get(key)
+        if isinstance(option, Some):
+            del self[key]
+        return option
+
 
 class _MutMap[K, V](MutMap[K, V], _Map[K, V]):
     @override

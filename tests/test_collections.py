@@ -124,7 +124,7 @@ class TestMutMap:
 
     # =========================__delitem__()=================
     @pytest.mark.parametrize("key", ["one", "two", "three"])
-    def test__delitem__should_delete_key_if_key_is_in_self(
+    def test__delitem__should_remove_key_if_key_is_in_self(
         self, map: MutMap[str, int], key: str
     ) -> None:
         del map[key]
@@ -145,3 +145,22 @@ class TestMutMap:
     ) -> None:
         map[key] = value
         assert map[key] == value
+
+    # =========================pop()========================
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_pop_should_remove_key_if_key_is_in_self(
+        self, map: MutMap[str, int], key: str
+    ) -> None:
+        map.pop(key)
+        assert key not in map
+
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test_pop_should_return_some_with_corresponding_value_if_key_is_in_self(
+        self, map: MutMap[str, int], key: str
+    ) -> None:
+        assert map.pop(key) == Some(self.DATA[key])
+
+    def test_pop_should_return_nothing_if_key_is_not_in_self(
+        self, map: MutMap[str, int]
+    ) -> None:
+        assert map.pop("four") is NOTHING
