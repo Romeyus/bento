@@ -13,6 +13,9 @@ class Map[K, V](ABC):
     def __contains__(self, key: K) -> bool: ...
 
     @abstractmethod
+    def __getitem__(self, key: K) -> V: ...
+
+    @abstractmethod
     def get(self, key: K) -> Option[V]:
         """
         Returns:
@@ -38,8 +41,12 @@ class _Map[K, V](Map[K, V]):
         return key in self._data
 
     @override
+    def __getitem__(self, key: K) -> V:
+        return self._data[key]
+
+    @override
     def get(self, key: K) -> Option[V]:
-        return Some(self._data[key]) if key in self else NOTHING
+        return Some(self[key]) if key in self else NOTHING
 
 
 def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
