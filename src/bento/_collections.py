@@ -76,10 +76,17 @@ def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
 
 class MutMap[K, V](Map[K, V], ABC):
     @abstractmethod
+    def __delitem__(self, key: K) -> None: ...
+
+    @abstractmethod
     def __setitem__(self, key: K, value: V) -> None: ...
 
 
 class _MutMap[K, V](MutMap[K, V], _Map[K, V]):
+    @override
+    def __delitem__(self, key: K) -> None:
+        del self._data[key]
+
     @override
     def __setitem__(self, key: K, value: V) -> None:
         self._data[key] = value

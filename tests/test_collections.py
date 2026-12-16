@@ -122,6 +122,20 @@ class TestMutMap:
     def map(self) -> MutMap[str, int]:
         return new_mut_map(self.DATA)
 
+    # =========================__delitem__()=================
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test__delitem__should_delete_key_if_key_is_in_self(
+        self, map: MutMap[str, int], key: str
+    ) -> None:
+        del map[key]
+        assert key not in map
+
+    def test__delitem__should_raise_key_error_if_key_is_not_in_self(
+        self, map: MutMap[str, int]
+    ) -> None:
+        with pytest.raises(KeyError):
+            del map["four"]
+
     # =========================__setitem__()=================
     @pytest.mark.parametrize(
         "key, value", [("one", 100), ("two", 200), ("three", 300), ("four", 400)]
