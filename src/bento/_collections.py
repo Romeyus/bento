@@ -21,6 +21,9 @@ class Map[K, V]:
     def __iter__(self) -> Iterator[K]:
         return iter(self.data)
 
+    def __len__(self) -> int:
+        return len(self.data)
+
 
 @dataclass(frozen=True, slots=True)
 class MutMap[K, V](Map[K, V]):

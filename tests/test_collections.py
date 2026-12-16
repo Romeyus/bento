@@ -66,6 +66,13 @@ class TestMap:
     def test__iter__should_return_iterator_of_keys(self, map: Map[str, int]) -> None:
         assert tuple(iter(map)) == tuple(iter(self.DATA))
 
+    # =========================__len__()========================
+    def test__len__should_return_zero_if_self_does_not_contain_data(self) -> None:
+        assert len(Map[str, int]()) == 0
+
+    def test__len__should_return_length(self, map: Map[str, int]) -> None:
+        assert len(map) == len(self.DATA)
+
 
 class TestMutMap:
     DATA: ClassVar = TestMap.DATA
