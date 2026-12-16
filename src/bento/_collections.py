@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from typing import override
 
 from ._results import NOTHING, Option, Some
@@ -14,6 +14,9 @@ class Map[K, V](ABC):
 
     @abstractmethod
     def __getitem__(self, key: K) -> V: ...
+
+    @abstractmethod
+    def __iter__(self) -> Iterator[K]: ...
 
     def get(self, key: K) -> Option[V]:
         """
@@ -43,6 +46,10 @@ class _Map[K, V](Map[K, V]):
     @override
     def __getitem__(self, key: K) -> V:
         return self._data[key]
+
+    @override
+    def __iter__(self) -> Iterator[K]:
+        return iter(self._data)
 
 
 def new_map[K, V](data: Mapping[K, V] | None = None) -> Map[K, V]:
