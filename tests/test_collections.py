@@ -16,6 +16,16 @@ class TestMap:
     def map(self) -> Map[str, int]:
         return new_map(self.DATA)
 
+    # =========================__bool__()====================
+    def test__bool__should_return_true_if_self_contains_data(
+        self, map: Map[str, int]
+    ) -> None:
+        assert bool(map) is True
+
+    def test__bool__should_return_false_if_self_does_not_contain_data(self) -> None:
+        data: dict[str, int] = {}
+        assert bool(new_map(data)) is False
+
     # =========================__contains__()================
     @pytest.mark.parametrize("key", ["one", "two", "three"])
     def test__contains__should_return_true_if_key_is_in_self(

@@ -9,6 +9,9 @@ from ._results import NOTHING, Option, Some
 # ===                           Maps                                   ===
 # ========================================================================
 class Map[K, V](ABC):
+    def __bool__(self) -> bool:
+        return len(self) > 0
+
     @abstractmethod
     def __contains__(self, key: K) -> bool: ...
 
