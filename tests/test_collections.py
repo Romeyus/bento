@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from bento import NOTHING, Map, Some, new_map
+from bento import NOTHING, Map, MutMap, Some, new_map, new_mut_map
 
 
 # ========================================================================
@@ -113,3 +113,21 @@ class TestMap:
     # =========================values()======================
     def test_values_should_return_iterator_of_values(self, map: Map[str, int]) -> None:
         assert tuple(map.values()) == tuple(self.DATA.values())
+
+
+class TestMutMap:
+    DATA: ClassVar = TestMap.DATA
+
+    @pytest.fixture
+    def map(self) -> MutMap[str, int]:
+        return new_mut_map(self.DATA)
+
+    # =========================__setitem__()=================
+    @pytest.mark.parametrize(
+        "key, value", [("one", 100), ("two", 200), ("three", 300), ("four", 400)]
+    )
+    def test__setitem__should_set_key_to_corresponding_value(
+        self, map: MutMap[str, int], key: str, value: int
+    ) -> None:
+        map[key] = value
+        assert map[key] == value
