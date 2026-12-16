@@ -39,6 +39,10 @@ class _Result[T, E](ABC):
         """Returns the result of `fn` or the result of `default_fn`."""
 
     @abstractmethod
+    def ok(self) -> Option[T]:
+        """Returns a `Some` with the contained value. If `self` is an `Err`, returns `NOTHING`."""
+
+    @abstractmethod
     def or_[F](self, result: Result[T, F]) -> Result[T, F]:
         """Returns `result`. If `self` is an `Ok`, returns `self`."""
 
@@ -101,6 +105,11 @@ class Ok[T, E = Any](_Result[T, E]):
     def map_or_else[U](self, default_fn: Callable[[E], U], fn: Callable[[T], U]) -> U:
         """Returns the result of `fn`."""
         return fn(self.value)
+
+    @override
+    def ok(self) -> Option[T]:
+        """Returns a `Some` with the contained value."""
+        return Some(self.value)
 
     @override
     def or_[F](self, result: Result[T, F]) -> Result[T, F]:
@@ -171,6 +180,11 @@ class Err[E, T = Any](_Result[T, E]):
     def map_or_else[U](self, default_fn: Callable[[E], U], fn: Callable[[T], U]) -> U:
         """Returns the result of `default_fn`."""
         return default_fn(self.value)
+
+    @override
+    def ok(self) -> Option[T]:
+        """Returns `NOTHING`."""
+        return NOTHING
 
     @override
     def or_[F](self, result: Result[T, F]) -> Result[T, F]:
