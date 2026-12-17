@@ -95,5 +95,27 @@ class TestMap:
 class TestMutMap:
     DATA: ClassVar = TestMap.DATA
 
+    @pytest.fixture
     def map(self) -> MutMap[str, int]:
         return MutMap(self.DATA)
+
+    # =========================__delitem__====================
+    @pytest.mark.parametrize("key", ["one", "two", "three", "four"])
+    def test__delitem__should_raise_key_error_if_self_does_not_contain_data(
+        self, key: str
+    ) -> None:
+        with pytest.raises(KeyError):
+            del MutMap[str, int]()[key]
+
+    @pytest.mark.parametrize("key", ["one", "two", "three"])
+    def test__delitem__should_remove_key_if_key_is_in_self(
+        self, map: MutMap[str, int], key: str
+    ) -> None:
+        del map[key]
+        assert key not in map
+
+    def test__delitem__should_raise_key_error_if_key_is_not_in_map(
+        self, map: MutMap[str, int]
+    ) -> None:
+        with pytest.raises(KeyError):
+            del map["four"]

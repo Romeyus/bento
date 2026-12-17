@@ -38,3 +38,6 @@ class Map[K, V]:
 @dataclass(frozen=True, slots=True)
 class MutMap[K, V](Map[K, V]):
     data: MutableMapping[K, V] = field(default_factory=dict[K, V])
+
+    def __delitem__(self, key: K) -> None:
+        del self.data[key]
