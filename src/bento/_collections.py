@@ -41,3 +41,6 @@ class MutMap[K, V](Map[K, V]):
 
     def __delitem__(self, key: K) -> None:
         del self.data[key]
+
+    def __setitem__(self, key: K, value: V) -> None:
+        self.data[key] = value

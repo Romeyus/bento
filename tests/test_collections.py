@@ -119,3 +119,13 @@ class TestMutMap:
     ) -> None:
         with pytest.raises(KeyError):
             del map["four"]
+
+    # =========================__setitem__()===================
+    @pytest.mark.parametrize(
+        "key, value", [("one", 100), ("two", 200), ("three", 300), ("four", 400)]
+    )
+    def test__setitem__should_set_key_to_value(
+        self, map: MutMap[str, int], key: str, value: int
+    ) -> None:
+        map[key] = value
+        assert map[key] == value
